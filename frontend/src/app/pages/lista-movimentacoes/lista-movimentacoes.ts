@@ -131,6 +131,53 @@ export class ListaMovimentacoes implements OnInit {
     return cores[categoria] || '#64748b';
   }
 
+  get despesasPorCategoria(): {
+    categoria: string;
+    valor: number;
+    percentual: number;
+    cor: string;
+  }[] {
+    const categorias = [...new Set(
+      this.movimentacoes
+        .filter(m => m.tipo === 'despesa')
+        .map(m => m.categoria)
+    )];
+
+    return categorias.map(categoria => {
+      const valor = this.movimentacoes
+        .filter(m => m.tipo === 'despesa' && m.categoria === categoria)
+        .reduce((total, m) => total + m.valor, 0);
+
+      return {
+        categoria,
+        valor,
+        percentual: this.despesas > 0
+          ? (valor / this.despesas) * 100
+          : 0,
+        cor: this.corCategoria(categoria)
+      };
+    }).filter(m => m.valor > 0);
+  }
+
+  get graficoPizza(): string {
+    if (this.despesasPorCategoria.length === 0) {
+      return '#e5e7eb';
+    }
+
+    let inicio = 0;
+
+    const fatias = this.despesasPorCategoria.map(item => {
+      const fim = inicio + item.percentual;
+      const fatia = `${item.cor} ${inicio}% ${fim}%`;
+
+      inicio = fim;
+
+      return fatia;
+    });
+
+    return `conic-gradient(${fatias.join(', ')})`;
+  }
+
   iniciarEdicao(movimentacao: Movimentacao) {
     if (!movimentacao._id) {
       return;

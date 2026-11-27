@@ -27,6 +27,40 @@
 <br>
 
 <section>
+  <h2>Despesas por categoria</h2>
+
+  @if (despesas > 0) {
+
+    <div
+      [style.background]="graficoPizza"
+      style="width: 220px; height: 220px; border-radius: 50%;"
+    ></div>
+
+    <ul>
+      @for (item of despesasPorCategoria; track item.categoria) {
+        <li>
+          <span
+            [style.background-color]="item.cor"
+            style="display: inline-block; width: 12px; height: 12px; border-radius: 50%;"
+          ></span>
+
+          {{ item.categoria }}:
+
+          {{ item.valor | currency:'BRL' }}
+
+          ({{ item.percentual | number:'1.0-1' }}%)
+        </li>
+      }
+    </ul>
+
+  } @else {
+    <p>Nenhuma despesa cadastrada para gerar o gráfico.</p>
+  }
+</section>
+
+<br>
+
+<section>
   <h2>Filtros</h2>
 
   <label>Buscar descrição:</label>
@@ -90,9 +124,7 @@
 
         <p>
           Categoria:
-          <strong
-            [style.color]="corCategoria(movimentacao.categoria)"
-          >
+          <strong [style.color]="corCategoria(movimentacao.categoria)">
             {{ movimentacao.categoria }}
           </strong>
         </p>
