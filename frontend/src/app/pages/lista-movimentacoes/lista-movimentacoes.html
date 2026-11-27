@@ -1,0 +1,200 @@
+
+<h1>Lista de movimentações</h1>
+
+<section>
+  <h2>Resumo financeiro</h2>
+
+  <p>
+    Receitas:
+    <strong>{{ receitas | currency:'BRL' }}</strong>
+    ({{ quantidadeReceitas }})
+  </p>
+
+  <p>
+    Despesas:
+    <strong>{{ despesas | currency:'BRL' }}</strong>
+    ({{ quantidadeDespesas }})
+  </p>
+
+  <p>
+    Saldo:
+    <strong>{{ saldo | currency:'BRL' }}</strong>
+  </p>
+
+  <p>Total de movimentações: {{ total }}</p>
+</section>
+
+<br>
+
+<section>
+  <h2>Filtros</h2>
+
+  <label>Buscar descrição:</label>
+  <input
+    type="text"
+    name="busca"
+    [(ngModel)]="busca"
+    placeholder="Digite uma descrição"
+  >
+
+  <br><br>
+
+  <label>Categoria:</label>
+  <select name="filtroCategoria" [(ngModel)]="filtroCategoria">
+    @for (categoria of categorias; track categoria) {
+      <option [value]="categoria">{{ categoria }}</option>
+    }
+  </select>
+
+  <br><br>
+
+  <label>Tipo:</label>
+  <select name="filtroTipo" [(ngModel)]="filtroTipo">
+    <option value="Todos">Todos</option>
+    <option value="receita">Receitas</option>
+    <option value="despesa">Despesas</option>
+  </select>
+</section>
+
+<br>
+
+@if (mensagem) {
+  <p style="color: green;">{{ mensagem }}</p>
+}
+
+@if (carregando) {
+  <p>Carregando movimentações...</p>
+}
+
+@if (erro) {
+  <p style="color: red;">{{ erro }}</p>
+}
+
+@if (!carregando && !erro) {
+
+  @for (movimentacao of movimentacoesFiltradas; track movimentacao._id) {
+
+    <section
+      [style.border-left]="'5px solid ' + corCategoria(movimentacao.categoria)"
+      style="padding: 10px; margin-bottom: 15px;"
+    >
+
+      @if (editandoId !== movimentacao._id) {
+
+        <h2>{{ movimentacao.descricao }}</h2>
+
+        <p>
+          Tipo:
+          {{ movimentacao.tipo === 'receita' ? 'Receita' : 'Despesa' }}
+        </p>
+
+        <p>
+          Categoria:
+          <strong
+            [style.color]="corCategoria(movimentacao.categoria)"
+          >
+            {{ movimentacao.categoria }}
+          </strong>
+        </p>
+
+        <p>
+          Valor:
+          <strong>{{ movimentacao.valor | currency:'BRL' }}</strong>
+        </p>
+
+        <p>Data: {{ movimentacao.data | date:'dd/MM/yyyy' }}</p>
+
+        <button
+          type="button"
+          (click)="iniciarEdicao(movimentacao)"
+        >
+          Editar
+        </button>
+
+        <button
+          type="button"
+          (click)="excluir(movimentacao._id)"
+        >
+          Excluir
+        </button>
+
+      } @else {
+
+        @if (edicao) {
+
+          <h2>Editar movimentação</h2>
+
+          <form (ngSubmit)="salvarEdicao()">
+
+            <label>Descrição:</label>
+            <input
+              type="text"
+              name="descricao"
+              [(ngModel)]="edicao.descricao"
+              required
+              minlength="2"
+            >
+
+            <br><br>
+
+            <label>Tipo:</label>
+            <select name="tipo" [(ngModel)]="edicao.tipo">
+              <option value="receita">Receita</option>
+              <option value="despesa">Despesa</option>
+            </select>
+
+            <br><br>
+
+            <label>Categoria:</label>
+            <select name="categoria" [(ngModel)]="edicao.categoria">
+              @for (categoria of categorias.slice(1); track categoria) {
+                <option [value]="categoria">{{ categoria }}</option>
+              }
+            </select>
+
+            <br><br>
+
+            <label>Valor:</label>
+            <input
+              type="number"
+              name="valor"
+              [(ngModel)]="edicao.valor"
+              min="0.01"
+              required
+            >
+
+            <br><br>
+
+            <label>Data:</label>
+            <input
+              type="date"
+              name="data"
+              [(ngModel)]="edicao.data"
+              required
+            >
+
+            <br><br>
+
+            <button type="submit">Salvar alterações</button>
+
+            <button
+              type="button"
+              (click)="cancelarEdicao()"
+            >
+              Cancelar
+            </button>
+
+          </form>
+        }
+      }
+
+    </section>
+
+  } @empty {
+    <p>Nenhuma movimentação encontrada.</p>
+  }
+}
+
+<br>
+
+<a routerLink="/cadastro">Cadastrar movimentação</a>

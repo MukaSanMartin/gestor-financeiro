@@ -1,0 +1,70 @@
+
+<h1>Cadastrar movimentação</h1>
+
+<form (ngSubmit)="adicionar()" #formulario="ngForm">
+
+  <label>Descrição:</label>
+  <input
+    type="text"
+    name="descricao"
+    [(ngModel)]="movimentacao.descricao"
+    required
+    minlength="2"
+  >
+
+  <br><br>
+
+  <label>Tipo:</label>
+  <select name="tipo" [(ngModel)]="movimentacao.tipo">
+    <option value="receita">Receita</option>
+    <option value="despesa">Despesa</option>
+  </select>
+
+  <br><br>
+
+  <label>Categoria:</label>
+  <select name="categoria" [(ngModel)]="movimentacao.categoria">
+    @for (categoria of categorias; track categoria) {
+      <option [value]="categoria">{{ categoria }}</option>
+    }
+  </select>
+
+  <br><br>
+
+  <label>Valor:</label>
+  <input
+    type="number"
+    name="valor"
+    [(ngModel)]="movimentacao.valor"
+    min="0.01"
+    step="0.01"
+    required
+  >
+
+  <br><br>
+
+  <label>Data:</label>
+  <input
+    type="date"
+    name="data"
+    [(ngModel)]="movimentacao.data"
+    required
+  >
+
+  <br><br>
+
+  <button type="submit">Cadastrar</button>
+
+</form>
+
+<p style="color: green;" [hidden]="!success">
+  {{ successText }}
+</p>
+
+<p style="color: red;" [hidden]="!error">
+  {{ errorText }}
+</p>
+
+<br><br>
+
+<a routerLink="/lista">Lista de movimentações</a>
